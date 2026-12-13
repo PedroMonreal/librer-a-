@@ -33,7 +33,12 @@
       <div class="card-body">
         <p class="mb-1 text-warning">{{ resena.get_calificacion_display }}</p>
         <p class="mb-1">{{ resena.comentario }}</p>
-        <small class="text-body-secondary">{{ resena.autor.username }} · {{ resena.fecha|date:"d/m/Y" }}</small>
+        <div class="d-flex justify-content-between align-items-center">
+          <small class="text-body-secondary">{{ resena.autor.username }} · {{ resena.fecha|date:"d/m/Y" }}</small>
+          {% if resena.autor == user or perms.libros.moderar_resenas %}
+            <a href="{% url 'eliminar_resena' resena.pk %}" class="btn btn-sm btn-outline-danger">Eliminar</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   {% empty %}
