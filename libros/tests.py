@@ -9,7 +9,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils import cache
+from django.core.cache import cache
 from django.utils.http import urlencode
 from PIL import Image
 
@@ -313,3 +313,19 @@ class PruebasRendimiento(TestCase):  # nuevo
         self.assertNotContains(respuesta, "Aura")
         cache.clear()
         self.assertContains(self.client.get(reverse("lista_libros")), "Aura")
+
+    def test_solo_una_resena_por_lector(self):
+        Resena.objects.all().delete()
+        lector = get_user_model().objects.create_user(
+            username="lector_unico",
+            email="lector_unico@ejemplo.mx",
+            password="Clave-segura-2026",
+        )
+        self.client.force_login(lector)
+        url = reverse("nueva_resena", args=[self.libro.pk])
+        datos = {"calificacion": "4", "comentario": "Muy bueno."}
+        self.client.post(url, datos)
+        respuesta = self.client.post(url, datos)
+        self.assertContains(respuesta, "Ya escribiste una reseña de este libro.")
+        self.assertContains(respuesta, "(1 reseña)")  # nuevo
+        self.assertEqual(Resena.objects.count(), 1)

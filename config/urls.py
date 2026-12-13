@@ -24,7 +24,7 @@ from django.urls import path, include
 from config import settings  # nuevo
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path(settings.ADMIN_URL, admin.site.urls),  # cambia
     # path("cuentas/", include("cuentas.urls")),  # nuevo
     path("cuentas/", include("allauth.urls")),  # nuevo
     path("libros/", include("libros.urls")),

@@ -37,6 +37,12 @@ ALLOWED_HOSTS = env.list(
 )  # nuevo
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])  # nuevo
 
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # nuevo
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)  # nuevo
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)  # nuevo
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=False)  # nuevo
+CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE", default=False)  # nuevo
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -242,5 +248,12 @@ DEFAULT_FROM_EMAIL = env.str(  # nuevo
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL  # nuevo
 
+EMAIL_SUBJECT_PREFIX = "[Librería] "  # nuevo
+ADMINS = [
+    ("Administración", correo) for correo in env.list("ADMINS", default=[])
+]  # nuevo
+
 STRIPE_SECRET_KEY = env.str("STRIPE_SECRET_KEY", default="")  # nuevo
 STRIPE_WEBHOOK_SECRET = env.str("STRIPE_WEBHOOK_SECRET", default="")  # nuevo
+
+ADMIN_URL = env.str("ADMIN_URL", default="admin/")  # nuevo
