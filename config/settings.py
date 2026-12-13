@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     # Apps locales
     "cuentas",
     "paginas",
+    "libros",
 ]
 
 MIDDLEWARE = [
@@ -151,7 +152,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "cuentas.UsuarioPersonalizado"  # nuevo
 LOGIN_REDIRECT_URL = "inicio"  # nuevo
 LOGOUT_REDIRECT_URL = "inicio"  # nuevo
-LOGIN_URL = "/cuentas/login/"
+LOGIN_URL = "account_login"  # nuevo
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = "inicio"
 ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = "/cuentas/login/"
 
