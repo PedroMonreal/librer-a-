@@ -11,6 +11,8 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView
 from .forms import FormularioResena
 from .models import Libro, Resena
 
+from django.db.models import Q  # nuevo
+
 
 class VistaListaLibros(ListView):
     model = Libro
@@ -79,3 +81,22 @@ class VistaEliminarResena(  # nuevo
 
     def get_success_url(self):
         return self.object.libro.get_absolute_url()
+
+
+class VistaBusqueda(ListView):  # nuevo
+    context_object_name = "libros"
+    template_name = "libros/busqueda.html"
+
+    def get_queryset(self):
+        self.consulta = self.request.GET.get("q", "").strip()
+        if not self.consulta:
+            return Libro.objects.none()
+        return Libro.objects.filter(
+            Q(titulo__unaccent__icontains=self.consulta)  # cambia
+            | Q(autor__unaccent__icontains=self.consulta)  # cambia
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["consulta"] = self.consulta
+        return context

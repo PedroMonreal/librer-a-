@@ -5,31 +5,15 @@
 
 {% block contenido %}
   <div class="d-flex justify-content-between align-items-center mb-4">
-  <h1 class="mb-0">Libros</h1>
-  {% if perms.libros.add_libro %}  <!-- cambia -->
-    <a href="{% url 'nuevo_libro' %}" class="btn btn-primary">Agregar libro</a>
-  {% endif %}
-</div>
+    <h1 class="mb-0">Libros</h1>
+    {% if perms.libros.add_libro %}
+      <a href="{% url 'nuevo_libro' %}" class="btn btn-primary">Agregar libro</a>
+    {% endif %}
+  </div>
 
   <div class="list-group">
     {% for libro in libros %}
-      <a href="{{ libro.get_absolute_url }}"
-         class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-        <span class="d-flex align-items-center gap-3">
-          {% if libro.portada %}
-            <img src="{{ libro.portada.url }}"
-                 alt="Portada de {{ libro.titulo }}"
-                 width="40"
-                 height="60"
-                 class="rounded object-fit-cover">
-          {% endif %}
-          <span>
-            <strong>{{ libro.titulo }}</strong><br>
-            <small class="text-body-secondary">{{ libro.autor }}</small>
-          </span>
-        </span>
-        <span>${{ libro.precio }}</span>
-      </a>
+      {% include "libros/_libro.html" with libro=libro %}
     {% empty %}
       <p>Todavía no hay libros.</p>
     {% endfor %}

@@ -1,5 +1,5 @@
 <!-- templates/_base.html -->
- {% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,30 +10,37 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
         crossorigin="anonymous">
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">  <!-- nuevo -->
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
 <body>
   <nav class="navbar navbar-expand-md mb-4 border-bottom">
     <div class="container">
-       <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'inicio' %}">  <!-- nuevo -->
-        <img src="{% static 'img/logo.svg' %}" alt="" width="36" height="36">  <!-- nuevo -->
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'inicio' %}">
+        <img src="{% static 'img/logo.svg' %}" alt="" width="36" height="36">
         Librería
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
               data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
               aria-label="Mostrar menú">
-        
+        <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="menu">
-         <ul class="navbar-nav me-auto">  <!-- nuevo -->
-          <li class="nav-item">  <!-- nuevo -->
-            <a class="nav-link" href="{% url 'lista_libros' %}">Libros</a>  <!-- nuevo -->
-          </li>  <!-- nuevo -->
+        <ul class="navbar-nav me-auto text-nowrap">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'lista_libros' %}">Libros</a>
+          </li>
           <li class="nav-item">
             <a class="nav-link" href="{% url 'acerca_de' %}">Acerca de</a>
           </li>
         </ul>
-        <ul class="navbar-nav"> 
+
+        <form class="d-flex me-md-3 my-2 my-md-0" role="search" action="{% url 'busqueda' %}" method="get">
+          <input class="form-control" type="search" name="q"
+                 value="{{ request.GET.q|default:'' }}"
+                 placeholder="Título o autor" aria-label="Buscar libros">
+        </form>
+
+        <ul class="navbar-nav text-nowrap">
           {% if user.is_authenticated %}
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" role="button"
@@ -41,13 +48,13 @@
                 {{ user.email }}
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li>  <!-- nuevo -->
-                    <a class="dropdown-item" href="{% url 'mis_ordenes' %}">Mis compras</a>  <!-- nuevo -->
-                </li>  <!-- nuevo -->
-                <li>  
-                    <a class="dropdown-item" href="{% url 'account_change_password' %}">Cambiar contraseña</a>  <!-- nuevo -->
-                </li>  
-                <li><hr class="dropdown-divider"></li>  
+                <li>
+                  <a class="dropdown-item" href="{% url 'mis_ordenes' %}">Mis compras</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{% url 'account_change_password' %}">Cambiar contraseña</a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
                 <li>
                   <form action="{% url 'account_logout' %}" method="post">
                     {% csrf_token %}
@@ -68,8 +75,9 @@
       </div>
     </div>
   </nav>
+
   <main class="container">
-    {% for mensaje in messages %} <!-- nuevo -->
+    {% for mensaje in messages %}
       <div class="alert alert-{{ mensaje.tags }} alert-dismissible fade show" role="alert">
         {{ mensaje }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
@@ -78,12 +86,14 @@
     {% block contenido %}
     {% endblock contenido %}
   </main>
-   <footer class="container border-top mt-5 py-3 text-body-secondary">  <!-- nuevo -->
-    ©  Librería
+
+  <footer class="container border-top mt-5 py-3 text-body-secondary">
+    © Librería
   </footer>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
           integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
           crossorigin="anonymous"></script>
-<script src="{% static 'js/base.js' %}"></script>  <!-- nuevo -->
+  <script src="{% static 'js/base.js' %}"></script>
 </body>
 </html>
