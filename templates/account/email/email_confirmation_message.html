@@ -1,0 +1,9 @@
+{% extends "account/email/base_message.txt" %}
+
+{% block content %}{% autoescape off %}
+Para confirmar que es tuyo, abre este enlace:
+
+{{ activate_url }}
+
+Si no fuiste tú, ignora este mensaje: nadie podrá usar la cuenta sin confirmarla.
+{% endautoescape %}{% endblock %}
