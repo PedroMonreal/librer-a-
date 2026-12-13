@@ -12,3 +12,10 @@ db.sqlite3
 Thumbs.db
 .env
 media
+
+.venv
+.git
+.gitignore
+.env
+media
+staticfiles

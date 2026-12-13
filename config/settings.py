@@ -72,6 +72,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # nuevo
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -171,6 +172,17 @@ STATICFILES_DIRS = [BASE_DIR / "static"]  # nuevo
 STATIC_ROOT = BASE_DIR / "staticfiles"  # nuevo
 MEDIA_URL = "media/"  # nuevo
 MEDIA_ROOT = BASE_DIR / "media"  # nuevo
+STORAGES = {  # nuevo
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},  # nuevo
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },  # nuevo
+}  # nuevo
+
+if TESTING:  # nuevo
+    STORAGES["staticfiles"][
+        "BACKEND"
+    ] = "django.contrib.staticfiles.storage.StaticFilesStorage"  # nuevo
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -203,6 +215,8 @@ ACCOUNT_EMAIL_SUBJECT_PREFIX = "[Librería] "  # nuevo
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # nuevo
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True  # nuevo
 ACCOUNT_EMAIL_NOTIFICATIONS = True  # nuevo
+
+ALLAUTH_TRUSTED_PROXY_COUNT = env.int("ALLAUTH_TRUSTED_PROXY_COUNT", default=0)  # nuevo
 
 
 # Mensajes con las clases de alerta de Bootstrap
