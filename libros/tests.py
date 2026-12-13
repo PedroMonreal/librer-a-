@@ -9,6 +9,7 @@ from django.contrib.auth.models import Group, Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import cache
 from django.utils.http import urlencode
 from PIL import Image
 
@@ -273,3 +274,42 @@ class PruebasBusqueda(TestCase):
         respuesta = self.buscar("<b>hola</b>")
         self.assertContains(respuesta, "&lt;b&gt;hola&lt;/b&gt;")
         self.assertNotContains(respuesta, "<b>hola</b>")
+
+
+class PruebasRendimiento(TestCase):  # nuevo
+    @classmethod
+    def setUpTestData(cls):
+        cls.libro = Libro.objects.create(
+            titulo="Pedro Páramo", autor="Juan Rulfo", precio="189.00"
+        )
+        for n in range(5):
+            lector = get_user_model().objects.create_user(
+                username=f"lector{n}",
+                email=f"lector{n}@ejemplo.mx",
+                password="Clave-segura-2026",
+            )
+            Resena.objects.create(
+                libro=cls.libro, autor=lector, calificacion=4, comentario="Muy bueno."
+            )
+
+    def setUp(self):
+        cache.clear()
+
+    def test_detalle_con_consultas_fijas(self):
+        with self.assertNumQueries(3):
+            respuesta = self.client.get(self.libro.get_absolute_url())
+        self.assertContains(respuesta, "lector4")
+
+    def test_lista_con_promedio_en_una_consulta(self):
+        with self.assertNumQueries(1):
+            respuesta = self.client.get(reverse("lista_libros"))
+        self.assertContains(respuesta, "★ 4.0")
+
+    def test_la_lista_sale_de_la_cache(self):
+        self.client.get(reverse("lista_libros"))
+        Libro.objects.create(titulo="Aura", autor="Carlos Fuentes", precio="159.00")
+        with self.assertNumQueries(0):
+            respuesta = self.client.get(reverse("lista_libros"))
+        self.assertNotContains(respuesta, "Aura")
+        cache.clear()
+        self.assertContains(self.client.get(reverse("lista_libros")), "Aura")

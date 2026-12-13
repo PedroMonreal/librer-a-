@@ -1,5 +1,6 @@
 <!-- templates/libros/lista_libros.html -->
 {% extends "_base.html" %}
+{% load cache %}
 
 {% block titulo %}Libros{% endblock titulo %}
 
@@ -11,11 +12,13 @@
     {% endif %}
   </div>
 
-  <div class="list-group">
-    {% for libro in libros %}
-      {% include "libros/_libro.html" with libro=libro %}
-    {% empty %}
-      <p>Todavía no hay libros.</p>
-    {% endfor %}
-  </div>
+  {% cache 60 lista_libros %}
+    <div class="list-group">
+      {% for libro in libros %}
+        {% include "libros/_libro.html" %}
+      {% empty %}
+        <p>Todavía no hay libros.</p>
+      {% endfor %}
+    </div>
+  {% endcache %}
 {% endblock contenido %}

@@ -5,17 +5,27 @@ from django.contrib.auth.mixins import (
     UserPassesTestMixin,
 )
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import Avg, Count, Q
 from django.shortcuts import get_object_or_404
 from django.views.generic import CreateView, DeleteView, DetailView, ListView
 
 from .forms import FormularioResena
 from .models import Libro, Resena
 
-from django.db.models import Q  # nuevo
+
+def datos_de_resenas(libro):
+    return {
+        "resenas": libro.resenas.select_related("autor"),
+        "estadisticas": libro.resenas.aggregate(
+            promedio=Avg("calificacion"), total=Count("id")
+        ),
+    }
 
 
 class VistaListaLibros(ListView):
-    model = Libro
+    queryset = Libro.objects.order_by("titulo").annotate(
+        promedio=Avg("resenas__calificacion")
+    )
     context_object_name = "libros"
     template_name = "libros/lista_libros.html"
 
@@ -32,6 +42,7 @@ class VistaDetalleLibro(DetailView):
             and self.object.resenas.filter(autor=self.request.user).exists()
         )
         context["form"] = FormularioResena()
+        context.update(datos_de_resenas(self.object))
         return context
 
 
@@ -48,6 +59,7 @@ class VistaNuevaResena(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["libro"] = self.libro
+        context.update(datos_de_resenas(self.libro))
         return context
 
     def form_valid(self, form):
@@ -59,14 +71,14 @@ class VistaNuevaResena(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class VistaNuevoLibro(PermissionRequiredMixin, CreateView):  # cambia
+class VistaNuevoLibro(PermissionRequiredMixin, CreateView):
     model = Libro
     fields = ["titulo", "autor", "precio", "portada"]
     template_name = "libros/nuevo_libro.html"
-    permission_required = "libros.add_libro"  # nuevo
+    permission_required = "libros.add_libro"
 
 
-class VistaEliminarResena(  # nuevo
+class VistaEliminarResena(
     LoginRequiredMixin, UserPassesTestMixin, SuccessMessageMixin, DeleteView
 ):
     model = Resena
@@ -83,7 +95,7 @@ class VistaEliminarResena(  # nuevo
         return self.object.libro.get_absolute_url()
 
 
-class VistaBusqueda(ListView):  # nuevo
+class VistaBusqueda(ListView):
     context_object_name = "libros"
     template_name = "libros/busqueda.html"
 
@@ -92,8 +104,8 @@ class VistaBusqueda(ListView):  # nuevo
         if not self.consulta:
             return Libro.objects.none()
         return Libro.objects.filter(
-            Q(titulo__unaccent__icontains=self.consulta)  # cambia
-            | Q(autor__unaccent__icontains=self.consulta)  # cambia
+            Q(titulo__unaccent__icontains=self.consulta)
+            | Q(autor__unaccent__icontains=self.consulta)
         )
 
     def get_context_data(self, **kwargs):

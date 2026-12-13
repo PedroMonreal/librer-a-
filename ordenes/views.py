@@ -1,4 +1,5 @@
 # ordenes/views.py
+from decimal import Decimal
 import json
 
 import stripe
@@ -22,6 +23,14 @@ def cliente_stripe():
     return stripe.StripeClient(settings.STRIPE_SECRET_KEY)
 
 
+def _errores_firma_stripe():
+    errores = [
+        getattr(getattr(stripe, "error", None), "SignatureVerificationError", None),
+        getattr(getattr(stripe, "errors", None), "SignatureVerificationError", None),
+    ]
+    return tuple(err for err in errores if err is not None)
+
+
 class VistaComprarLibro(LoginRequiredMixin, View):
     http_method_names = ["post"]
 
@@ -31,6 +40,7 @@ class VistaComprarLibro(LoginRequiredMixin, View):
             comprador=request.user, libro=libro, precio=libro.precio
         )
         url_exito = request.build_absolute_uri(reverse("orden_exito"))
+        monto_centavos = int((orden.precio * Decimal("100")).quantize(Decimal("1")))
         sesion = cliente_stripe().v1.checkout.sessions.create(
             params={
                 "mode": "payment",
@@ -38,7 +48,7 @@ class VistaComprarLibro(LoginRequiredMixin, View):
                     {
                         "price_data": {
                             "currency": "mxn",
-                            "unit_amount": int(orden.precio * 100),
+                            "unit_amount": monto_centavos,
                             "product_data": {"name": libro.titulo},
                         },
                         "quantity": 1,
@@ -93,7 +103,7 @@ def webhook_stripe(request):
     if secreto_webhook:
         try:
             evento = stripe.Webhook.construct_event(payload, firma, secreto_webhook)
-        except (ValueError, stripe.error.SignatureVerificationError):
+        except (ValueError, *_errores_firma_stripe()):
             return HttpResponseBadRequest("Firma o payload inválido")
     else:
         try:
