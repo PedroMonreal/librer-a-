@@ -1,5 +1,5 @@
 # libros/views.py
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404
 from django.views.generic import CreateView, DetailView, ListView
 
@@ -50,3 +50,12 @@ class VistaNuevaResena(LoginRequiredMixin, CreateView):
         form.instance.libro = self.libro
         form.instance.autor = self.request.user
         return super().form_valid(form)
+
+
+class VistaNuevoLibro(LoginRequiredMixin, UserPassesTestMixin, CreateView):  # nuevo
+    model = Libro
+    fields = ["titulo", "autor", "precio", "portada"]
+    template_name = "libros/nuevo_libro.html"
+
+    def test_func(self):
+        return self.request.user.is_staff
