@@ -41,6 +41,9 @@
                 {{ user.email }}
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
+                <li>  <!-- nuevo -->
+                    <a class="dropdown-item" href="{% url 'mis_ordenes' %}">Mis compras</a>  <!-- nuevo -->
+                </li>  <!-- nuevo -->
                 <li>  
                     <a class="dropdown-item" href="{% url 'account_change_password' %}">Cambiar contraseña</a>  <!-- nuevo -->
                 </li>  

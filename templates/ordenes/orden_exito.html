@@ -1,0 +1,29 @@
+{% extends "_base.html" %}
+
+{% block titulo %}Compra confirmada{% endblock titulo %}
+
+{% block contenido %}
+  <h1 class="mb-4">¡Gracias por tu compra!</h1>
+
+  {% if orden %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h2 class="h5 card-title">{{ orden.libro.titulo }}</h2>
+        <p class="mb-1"><strong>Fecha:</strong> {{ orden.creada|date:"d/m/Y H:i" }}</p>
+        <p class="mb-1"><strong>Precio:</strong> ${{ orden.precio }}</p>
+        <p class="mb-0">
+          <strong>Estado:</strong>
+          {% if orden.estado == "pagada" %}
+            <span class="badge text-bg-success">Pagada</span>
+          {% else %}
+            <span class="badge text-bg-secondary">Pendiente</span>
+          {% endif %}
+        </p>
+      </div>
+    </div>
+  {% else %}
+    <p>Tu pago fue procesado en Stripe. Puedes revisar el estado de tus compras en tu historial.</p>
+  {% endif %}
+
+  <a href="{% url 'mis_ordenes' %}" class="btn btn-primary">Ver mis compras</a>
+{% endblock contenido %}

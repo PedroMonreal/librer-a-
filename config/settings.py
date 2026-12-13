@@ -31,7 +31,9 @@ SECRET_KEY = env.str("SECRET_KEY")  # nuevo
 
 DEBUG = env.bool("DEBUG", default=False)  # nuevo
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])  # nuevo
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "web"]
+)  # nuevo
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])  # nuevo
 
 # Application definition
@@ -57,6 +59,7 @@ INSTALLED_APPS = [
     "cuentas",
     "paginas",
     "libros",
+    "ordenes",  # nuevo
 ]
 
 MIDDLEWARE = [
@@ -221,3 +224,6 @@ DEFAULT_FROM_EMAIL = env.str(  # nuevo
     "DEFAULT_FROM_EMAIL", default="Librería <no-responder@localhost>"
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL  # nuevo
+
+STRIPE_SECRET_KEY = env.str("STRIPE_SECRET_KEY", default="")  # nuevo
+STRIPE_WEBHOOK_SECRET = env.str("STRIPE_WEBHOOK_SECRET", default="")  # nuevo
